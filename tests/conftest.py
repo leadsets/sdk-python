@@ -11,7 +11,7 @@ from leadsets import AsyncLeadsets, Leadsets
 
 KEY = "ls_live_test0000000000000000"
 BASE = "https://api.leadsets.ai"
-USAGE = {"search_records_counted": 1, "search_records_left_5h": 499, "search_requests_left_5h": 2499}
+USAGE = {"search_records_counted": 1, "search_records_left_window": 499, "search_requests_left_window": 2499}
 
 
 @pytest.fixture(autouse=True)
