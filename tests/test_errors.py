@@ -102,12 +102,12 @@ def test_rate_limit_fields(mock: respx.MockRouter) -> None:
     e = fail(
         mock,
         429,
-        error_body("window_full", meter="search_records_5h", resets_at="2026-11-11T17:00:00Z"),
+        error_body("window_full", meter="search_records_8h", resets_at="2026-11-11T17:00:00Z"),
         headers={"Retry-After": "1200"},
     )
     assert isinstance(e, RateLimitError)
     assert e.retry_after == 1200
-    assert e.meter == "search_records_5h"
+    assert e.meter == "search_records_8h"
     assert e.resets_at == "2026-11-11T17:00:00Z"
     assert e.headers["retry-after"] == "1200"
 

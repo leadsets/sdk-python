@@ -44,7 +44,7 @@ poetry add leadsets
 
 ## Quickstart
 
-Sign-up is waitlist-only until the public launch on 10 December 2026. [Join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=quickstart). At launch, the free plan will include 1,000 enrichment records and 100 search records, no card. After you have an account, copy your API key. Keys start with `ls_live_`.
+[Create a free account](https://www.leadsets.ai/signup?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=quickstart) and copy your API key. Keys start with `ls_live_`.
 
 ```bash
 export LEADSETS_API_KEY="ls_live_…"
@@ -81,7 +81,7 @@ ls = Leadsets("ls_live_…")   # explicit
 ls = Leadsets()              # from LEADSETS_API_KEY / LEADSETS_KEY
 ```
 
-Keep the key out of source control. [Join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=authentication); a free key will be available at the public launch on 10 December 2026.
+Keep the key out of source control. A free key is available at [leadsets.ai/signup](https://www.leadsets.ai/signup?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=authentication).
 
 ## Resources
 
@@ -234,8 +234,8 @@ from leadsets.types import WindowMeters
 u = ls.usage.get()
 print(u.plan)
 if isinstance(u.search, WindowMeters):
-    used, limit = u.search.records_5h
-    print(f"{limit - used} search records left; resets at {u.search.resets_at}")
+    used, limit = u.search.records_8h
+    print(f"{limit - used} records left in the 8-hour window; resets {u.search.resets_at}")
 print(u.concurrent_searches, u.scrape_units)
 ```
 
@@ -261,7 +261,7 @@ To read `usage` as you go, iterate pages instead:
 
 ```python
 for page in ls.people.search_pages(country="US", limit=100, max_pages=5):
-    print(len(page.items), page.usage.search_records_left_5h)
+    print(len(page.items), page.usage.search_records_left_8h)
 ```
 
 Breaking out of a loop stops fetching. To page by hand, pass `cursor=res.next_cursor` to the next `search` call.
@@ -305,14 +305,14 @@ except APIError as e:
 ## Limits and usage
 
 - **Records count only when data comes back.** Empty results, misses and errors use no records. Every call counts one request toward its window, hits and misses alike.
-- **Paid plans have rolling five-hour windows** for records and for requests, plus a **weekly** records window, kept separately for search and for enrichment. Scraping uses scrape units.
-- **Free** (at public launch on 10 December 2026) has 1,000 enrichment records and 100 search records, one time, with no card needed. Paid plans start at $29/month. See [pricing](https://www.leadsets.ai/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=limits).
+- **Paid plans have rolling eight-hour windows** for records and for requests, plus a **weekly** records window, kept separately for search and for enrichment. Scraping uses scrape units. Window fields end in `_8h` (for example `search_records_left_8h`) and weekly ones in `_week`.
+- **Free** has 1,000 enrichment records and 100 search records, one time, with no card needed. Paid plans start at $29/month. See [pricing](https://www.leadsets.ai/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=limits).
 
 Every response has a `usage` object with what the call counted and what's left, and the SDK parses the rate-limit headers into `res.last_response.rate_limit`:
 
 ```python
 res = ls.people.search(country="US")
-res.usage                         # search_records_counted, search_records_left_5h, …
+res.usage                         # search_records_counted, search_records_left_8h, …
 res.last_response.rate_limit      # records_remaining, requests_remaining, weekly_remaining, free_remaining, retry_after
 res.last_response.request_id      # also res.request_id
 res.last_response.headers         # the raw httpx.Headers
