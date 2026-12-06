@@ -247,25 +247,24 @@ class Usage(Model):
     """What this call counted and what is left. Which fields are set depends on the endpoint and plan."""
 
     search_records_counted: int | None = None
-    search_records_left_window: int | None = None
-    search_requests_left_window: int | None = None
+    search_records_left_8h: int | None = None
+    search_requests_left_8h: int | None = None
     search_records_left_week: int | None = None
     free_search_records_left: int | None = None
     enrich_records_counted: int | None = None
-    enrich_records_left_window: int | None = None
-    enrich_requests_left_window: int | None = None
+    enrich_records_left_8h: int | None = None
+    enrich_requests_left_8h: int | None = None
     enrich_records_left_week: int | None = None
     free_enrich_records_left: int | None = None
     free_calls_left: int | None = None
     scrape_units_counted: int | None = None
     scrape_units_left: int | None = None
     #: Paid plans: length of the rolling window behind the ``*_window`` numbers, in hours (8).
-    window_hours: int | None = None
     #: True when limits could not be checked for this call.
     degraded: bool | None = None
-    #: Paid plans: the limits behind the ``*_left_*`` numbers, e.g. ``search_records_window``.
+    #: Paid plans: the limits behind the ``*_left_*`` numbers, e.g. ``search_records_8h``.
     limits: dict[str, int] | None = None
-    #: Paid plans: when the oldest usage leaves each window (ISO 8601), e.g. ``search_window``.
+    #: Paid plans: when the oldest usage leaves each window (ISO 8601), e.g. ``search_8h``.
     resets_at: dict[str, str | None] | None = None
 
 
@@ -531,15 +530,15 @@ class AsyncJob(APIResponse):
 
 @dataclasses.dataclass(kw_only=True)
 class WindowMeters(Model):
-    """One kind's rolling window (``window_hours`` long) and weekly meters, each ``(used, limit)``."""
+    """One kind's rolling 8-hour window (``_8h``) and weekly meters, each ``(used, limit)``."""
 
-    records_window: tuple[int, int]
-    requests_window: tuple[int, int]
+    records_8h: tuple[int, int]
+    requests_8h: tuple[int, int]
     records_week: tuple[int, int]
     #: Records left in the rolling window.
-    records_left_window: int | None = None
+    records_left_8h: int | None = None
     #: Requests left in the rolling window.
-    requests_left_window: int | None = None
+    requests_left_8h: int | None = None
     #: Records left this week.
     records_left_week: int | None = None
     #: When the oldest usage leaves the rolling window (ISO 8601).
@@ -569,7 +568,6 @@ class FreeMeters(Model):
 class UsageResponse(APIResponse):
     plan: str
     #: Length of the rolling usage window, in hours (8).
-    window_hours: int | None = None
     #: Free plan: one-time balances.
     free: FreeMeters | None = None
     #: Paid plans: enrichment windows.

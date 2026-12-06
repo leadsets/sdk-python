@@ -66,7 +66,7 @@ def test_timeout(ls: Leadsets, mock: respx.MockRouter) -> None:
 
 def test_api_error_exhausted(mock: respx.MockRouter, sleeps: list[float]) -> None:
     route = mock.post("/v1/people/search").respond(
-        429, json=error_body("window_full", meter="search_records_window"), headers={"Retry-After": "1"}
+        429, json=error_body("window_full", meter="search_records_8h"), headers={"Retry-After": "1"}
     )
     with pytest.raises(RateLimitError):
         Leadsets(KEY, max_retries=1).people.search()

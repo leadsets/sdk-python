@@ -80,7 +80,7 @@ class APIError(LeadsetsError):
         self.type: str | None = _str(self.error.get("type"))
         #: The field a 400 refers to.
         self.param: str | None = _str(self.error.get("param"))
-        #: The meter that ran out, e.g. ``"search_records_window"``.
+        #: The meter that ran out, e.g. ``"search_records_8h"``.
         self.meter: str | None = _str(self.error.get("meter"))
         #: When the meter's window frees up (ISO 8601).
         self.resets_at: str | None = _str(self.error.get("resets_at"))
