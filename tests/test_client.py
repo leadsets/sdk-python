@@ -322,8 +322,9 @@ class TestEndpoints:
             json={
                 "plan": "pro",
                 "enrich": {
-                    "records_5h": [9150, 15000],
-                    "requests_5h": [30400, 75000],
+                    "records_8h": [9150, 15000],
+                    "requests_8h": [30400, 75000],
+                    "records_left_8h": 5850,
                     "records_week": [45800, 75000],
                     "resets_at": "2026-11-11T14:15:00Z",
                     "week_resets_at": None,
@@ -343,7 +344,8 @@ class TestEndpoints:
         assert "content-type" not in req.headers
         assert u.plan == "pro"
         assert isinstance(u.enrich, WindowMeters)
-        assert u.enrich.records_5h == (9150, 15000)
+        assert u.enrich.records_8h == (9150, 15000)
+        assert u.enrich.records_left_8h == 5850
         assert isinstance(u.search, Unavailable)
         assert u.concurrent_searches == (2, 5)
         assert u.scrape_units == 320
@@ -427,8 +429,8 @@ class TestKeywordsPrioritiesCounts:
                 "next_cursor": None,
                 "usage": {
                     **USAGE,
-                    "limits": {"search_records_5h": 7500},
-                    "resets_at": {"search_5h": "2026-11-19T18:30:00Z"},
+                    "limits": {"search_records_8h": 7500},
+                    "resets_at": {"search_8h": "2026-11-19T18:30:00Z"},
                 },
                 "request_id": "r",
             }
@@ -445,5 +447,5 @@ class TestKeywordsPrioritiesCounts:
         assert res.company.email_domain == "northwind.com"
         assert res.items[0].priority == 1
         assert res.items[0].headline == "Founder at Northwind"
-        assert res.usage.limits == {"search_records_5h": 7500}
-        assert res.usage.resets_at == {"search_5h": "2026-11-19T18:30:00Z"}
+        assert res.usage.limits == {"search_records_8h": 7500}
+        assert res.usage.resets_at == {"search_8h": "2026-11-19T18:30:00Z"}

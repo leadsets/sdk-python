@@ -12,4 +12,4 @@ for n, person in enumerate(ls.people.search_all(title=["VP Sales"], country="US"
 
 # Or page by page, to read usage as you go.
 for page in ls.companies.search_pages(industry="saas", employees="50-200", max_pages=3):
-    print(f"{len(page.items)} companies; records left this window: {page.usage.search_records_left_5h}")
+    print(f"{len(page.items)} companies; records left this window: {page.usage.search_records_left_8h}")

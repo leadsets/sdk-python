@@ -27,4 +27,4 @@ for p in res.items:
 
 print("usage:", res.usage)
 if res.last_response:
-    print("records left in this 5-hour window:", res.last_response.rate_limit.records_remaining)
+    print("records left in this 8-hour window:", res.last_response.rate_limit.records_remaining)
