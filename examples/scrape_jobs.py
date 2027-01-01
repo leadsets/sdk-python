@@ -1,11 +1,11 @@
 """Open roles from a company's careers page, job board and LinkedIn: a hiring signal.
 
-Needs a paid plan with scrape units.
+Uses scrape units, included on every plan.
 
 Run: LEADSETS_API_KEY=ls_live_… python examples/scrape_jobs.py
 """
 
-from leadsets import Leadsets, PermissionDeniedError, ScrapeUnitsExhaustedError
+from leadsets import Leadsets, ScrapeUnitsExhaustedError
 
 ls = Leadsets()
 
@@ -15,7 +15,7 @@ try:
     for job in res.jobs:
         print(f"- [{job.source}] {job.title} ({job.location or 'no location'})")
     print("scrape units left:", res.usage.scrape_units_left)
-except PermissionDeniedError as e:
-    print("Scraping needs a paid plan:", e.upgrade_url)
-except ScrapeUnitsExhaustedError:
-    print("No scrape units left. Add a pack in Billing.")
+except ScrapeUnitsExhaustedError as e:
+    # Paid plans: included units start again at resets_at, or add a pack in Billing. Free: the 50 units are used up.
+    when = f"Included units start again at {e.resets_at}." if e.resets_at else "See plans and packs in Billing."
+    print("No scrape units left.", when)
