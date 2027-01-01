@@ -197,7 +197,7 @@ for r in many.results:
 
 ### Scrape a company website
 
-A website as structured data: name, description, headings, key links (pricing, customers, careers, docs and more), social profiles and page text. `max_pages` (1–10, default 1) adds the about, pricing, customers, product and careers pages. Scraping is available on paid plans with scrape units.
+A website as structured data: name, description, headings, key links (pricing, customers, careers, docs and more), social profiles and page text. `max_pages` (1–10, default 1) adds the about, pricing, customers, product and careers pages. It uses scrape units, which every plan includes (Free: 50 lifetime); paid plans can add packs.
 
 ```python
 site = ls.scrape.company(domain="example.com", max_pages=3)
@@ -236,10 +236,14 @@ print(u.plan)
 if isinstance(u.search, WindowMeters):
     used, limit = u.search.records_8h
     print(f"{limit - used} records left in the 8-hour window; resets {u.search.resets_at}")
-print(u.concurrent_searches, u.scrape_units)
+print(u.plan_tier, u.concurrent_searches)
+print(
+    f"{u.scrape_units} scrape units: {u.scrape_included_left} included "
+    f"(resets {u.scrape_included_resets_at}), {u.scrape_purchased_left} from packs"
+)
 ```
 
-On the Free plan, `u.free` holds the one-time balances instead.
+On the Free plan, `u.free` holds the one-time balances instead, and the 50 included scrape units are lifetime (`scrape_included_resets_at` is `None`).
 
 ## Pagination
 
@@ -305,8 +309,9 @@ except APIError as e:
 ## Limits and usage
 
 - **Records count only when data comes back.** Empty results, misses and errors use no records. Every call counts one request toward its window, hits and misses alike.
-- **Paid plans have rolling eight-hour windows** for records and for requests, plus a **weekly** records window, kept separately for search and for enrichment. Scraping uses scrape units. Window fields end in `_8h` (for example `search_records_left_8h`) and weekly ones in `_week`.
-- **Free** has 1,000 enrichment records and 100 search records, one time, with no card needed. Paid plans start at $29/month. See [pricing](https://www.leadsets.ai/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=limits).
+- **Paid plans have rolling eight-hour windows** for records and for requests, plus a **weekly** records window, kept separately for search and for enrichment. Window fields end in `_8h` (for example `search_records_left_8h`) and weekly ones in `_week`.
+- **Scraping uses scrape units, included on every plan:** Free 50 lifetime; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month. Included units renew each billing month and don't roll over. Paid plans can add packs of 1,000, 5,000 or 20,000 units, used after the included units; packs don't renew.
+- **Free** has 1,000 enrichment records, 100 search records and 50 scrape units, lifetime, with no card needed. Paid plans: Solo $29, Pro $99 and Max from $399 a month. See [pricing](https://www.leadsets.ai/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=limits).
 
 Every response has a `usage` object with what the call counted and what's left, and the SDK parses the rate-limit headers into `res.last_response.rate_limit`:
 
